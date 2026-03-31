@@ -1,8 +1,9 @@
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../widgets/auth_background.dart';
-import '../widgets/tech_ui.dart';
+import '../widgets/app_ui.dart';
 import 'login_page.dart';
 
 class _WelcomeContinueIntent extends Intent {
@@ -24,7 +25,7 @@ class WelcomePage extends StatelessWidget {
             child: SlideTransition(
               position:
                   Tween<Offset>(
-                    begin: const Offset(0.04, 0.02),
+                    begin: const Offset(0.08, 0),
                     end: Offset.zero,
                   ).animate(
                     CurvedAnimation(
@@ -65,166 +66,66 @@ class WelcomePage extends StatelessWidget {
         child: Focus(
           autofocus: true,
           child: Scaffold(
-            body: AuthBackground(
-              child: SafeArea(
-                child: LayoutBuilder(
-                  builder: (context, constraints) {
-                    return SingleChildScrollView(
-                      physics: const BouncingScrollPhysics(),
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: constraints.maxHeight,
+            body: SafeArea(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  GameHudBar(
+                    title: 'Login Quest',
+                    subtitle: 'Co-op: email + OTP',
+                    trailing: Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _MiniStat(
+                          icon: Icons.favorite,
+                          color: colorScheme.tertiary,
+                          label: 'HP',
+                          value: '100',
                         ),
-                        child: Center(
-                          child: ConstrainedBox(
-                            constraints: const BoxConstraints(maxWidth: 420),
-                            child: Padding(
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 28,
+                        const SizedBox(width: 10),
+                        _MiniStat(
+                          icon: Icons.monetization_on_rounded,
+                          color: colorScheme.primary,
+                          label: 'XP',
+                          value: '01',
+                        ),
+                      ],
+                    ),
+                  ),
+                  Expanded(
+                    child: AuthBackground(
+                      child: LayoutBuilder(
+                        builder: (context, constraints) {
+                          final wide = constraints.maxWidth >= 760;
+                          return SingleChildScrollView(
+                            physics: const BouncingScrollPhysics(),
+                            padding: const EdgeInsets.fromLTRB(16, 20, 16, 28),
+                            child: ConstrainedBox(
+                              constraints: BoxConstraints(
+                                minHeight: constraints.maxHeight - 40,
                               ),
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                crossAxisAlignment: CrossAxisAlignment.stretch,
-                                children: [
-                                  SizedBox(height: size.height < 640 ? 16 : 24),
-                                  Row(
-                                    children: [
-                                      TechBadge(
-                                        label: 'TLS · OTP',
-                                        leading: Icon(
-                                          Icons.shield_outlined,
-                                          size: 16,
-                                          color: colorScheme.primary,
-                                        ),
-                                      ),
-                                      const Spacer(),
-                                      TechSectionLabel(
-                                        'Gateway',
-                                        icon: Icons.hub_outlined,
-                                        color: colorScheme.onSurfaceVariant,
-                                      ),
-                                    ],
-                                  ),
-                                  SizedBox(height: size.height < 640 ? 20 : 36),
-                                  Center(
-                                    child: Stack(
-                                      alignment: Alignment.center,
-                                      children: [
-                                        Container(
-                                          width: 132,
-                                          height: 132,
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            boxShadow: [
-                                              BoxShadow(
-                                                color: colorScheme.primary
-                                                    .withValues(alpha: 0.35),
-                                                blurRadius: 40,
-                                                spreadRadius: 2,
-                                              ),
-                                            ],
-                                          ),
-                                        ),
-                                        Container(
-                                          padding: const EdgeInsets.all(24),
-                                          decoration: BoxDecoration(
-                                            shape: BoxShape.circle,
-                                            border: Border.all(
-                                              color: colorScheme.primary
-                                                  .withValues(alpha: 0.45),
-                                              width: 1.2,
-                                            ),
-                                            gradient: LinearGradient(
-                                              begin: Alignment.topLeft,
-                                              end: Alignment.bottomRight,
-                                              colors: [
-                                                colorScheme
-                                                    .surfaceContainerHighest,
-                                                colorScheme.surface.withValues(
-                                                  alpha: 0.4,
-                                                ),
-                                              ],
-                                            ),
-                                          ),
-                                          child: Icon(
-                                            Icons.memory_rounded,
-                                            size: 56,
-                                            color: colorScheme.primary,
-                                          ),
-                                        ),
-                                      ],
+                              child: wide
+                                  ? _WideQuestLayout(
+                                      theme: theme,
+                                      colorScheme: colorScheme,
+                                      size: size,
+                                      onContinue: () =>
+                                          _openLogin(context),
+                                    )
+                                  : _NarrowQuestLayout(
+                                      theme: theme,
+                                      colorScheme: colorScheme,
+                                      size: size,
+                                      onContinue: () =>
+                                          _openLogin(context),
                                     ),
-                                  ),
-                                  const SizedBox(height: 28),
-                                  Text(
-                                    'Secure access',
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.labelLarge?.copyWith(
-                                      letterSpacing: 3,
-                                      fontWeight: FontWeight.w600,
-                                      color: colorScheme.primary.withValues(
-                                        alpha: 0.9,
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 10),
-                                  Text(
-                                    'Welcome',
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.headlineMedium
-                                        ?.copyWith(
-                                          fontWeight: FontWeight.w800,
-                                          letterSpacing: -0.8,
-                                          height: 1.1,
-                                        ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Identity verified by email OTP. Continue to authenticate your session.',
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodyLarge?.copyWith(
-                                      color: colorScheme.onSurfaceVariant,
-                                      height: 1.5,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 28),
-                                  _FeatureRow(colorScheme: colorScheme),
-                                  SizedBox(height: size.height < 640 ? 16 : 40),
-                                  FilledButton.icon(
-                                    onPressed: () => _openLogin(context),
-                                    icon: const Icon(
-                                      Icons.login_rounded,
-                                      size: 22,
-                                    ),
-                                    label: const Text('Continue to sign in'),
-                                    style: FilledButton.styleFrom(
-                                      padding: const EdgeInsets.symmetric(
-                                        vertical: 16,
-                                      ),
-                                      shape: RoundedRectangleBorder(
-                                        borderRadius: BorderRadius.circular(14),
-                                      ),
-                                    ),
-                                  ),
-                                  const SizedBox(height: 12),
-                                  Text(
-                                    'Enter ↵  ·  Zero-trust friendly flow',
-                                    textAlign: TextAlign.center,
-                                    style: theme.textTheme.bodySmall?.copyWith(
-                                      color: colorScheme.outline,
-                                      letterSpacing: 0.3,
-                                    ),
-                                  ),
-                                  const SizedBox(height: 20),
-                                ],
-                              ),
                             ),
-                          ),
-                        ),
+                          );
+                        },
                       ),
-                    );
-                  },
-                ),
+                    ),
+                  ),
+                ],
               ),
             ),
           ),
@@ -234,48 +135,331 @@ class WelcomePage extends StatelessWidget {
   }
 }
 
-class _FeatureRow extends StatelessWidget {
-  const _FeatureRow({required this.colorScheme});
+class _MiniStat extends StatelessWidget {
+  const _MiniStat({
+    required this.icon,
+    required this.color,
+    required this.label,
+    required this.value,
+  });
+
+  final IconData icon;
+  final Color color;
+  final String label;
+  final String value;
+
+  @override
+  Widget build(BuildContext context) {
+    final cs = Theme.of(context).colorScheme;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+      decoration: BoxDecoration(
+        border: Border.all(color: cs.primary.withValues(alpha: 0.45), width: 2),
+        borderRadius: BorderRadius.circular(4),
+        color: cs.surface.withValues(alpha: 0.55),
+        boxShadow: [
+          BoxShadow(
+            color: Colors.black.withValues(alpha: 0.35),
+            blurRadius: 0,
+            offset: const Offset(2, 2),
+          ),
+        ],
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(icon, size: 14, color: color),
+          const SizedBox(width: 4),
+          Text(
+            '$label ',
+            style: GoogleFonts.exo2(fontSize: 10, color: cs.onSurfaceVariant),
+          ),
+          Text(
+            value,
+            style: GoogleFonts.orbitron(
+              fontSize: 11,
+              fontWeight: FontWeight.w800,
+              color: cs.primary,
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _NarrowQuestLayout extends StatelessWidget {
+  const _NarrowQuestLayout({
+    required this.theme,
+    required this.colorScheme,
+    required this.size,
+    required this.onContinue,
+  });
+
+  final ThemeData theme;
+  final ColorScheme colorScheme;
+  final Size size;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Text(
+          'Welcome',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.orbitron(
+            fontSize: 28,
+            fontWeight: FontWeight.w900,
+            color: colorScheme.primary,
+            shadows: [
+              Shadow(
+                color: colorScheme.secondary.withValues(alpha: 0.9),
+                offset: const Offset(3, 3),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 8),
+        Text(
+          'PLAYER 1 — READY?',
+          textAlign: TextAlign.center,
+          style: GoogleFonts.orbitron(
+            fontSize: 12,
+            letterSpacing: 2,
+            color: colorScheme.secondary,
+          ),
+        ),
+        SizedBox(height: size.height < 640 ? 20 : 32),
+        Center(
+          child: Container(
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(8),
+              border: Border.all(color: colorScheme.tertiary, width: 3),
+              color: colorScheme.surfaceContainerHighest.withValues(
+                alpha: 0.45,
+              ),
+              boxShadow: [
+                BoxShadow(
+                  color: colorScheme.tertiary.withValues(alpha: 0.2),
+                  blurRadius: 0,
+                  offset: const Offset(0, 6),
+                ),
+              ],
+            ),
+            child: Icon(
+              Icons.sports_esports_rounded,
+              size: 72,
+              color: colorScheme.primary,
+            ),
+          ),
+        ),
+        const SizedBox(height: 24),
+        AppCard(
+          headerTitle: 'Quest briefing',
+          headerIcon: Icons.menu_book_rounded,
+          padding: const EdgeInsets.all(20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppSectionLabel(
+                'Objective',
+                icon: Icons.flag_rounded,
+                color: colorScheme.secondary,
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'Clear the sign-in stage. We send a one-time code to your email — like a boss key.',
+                style: theme.textTheme.bodyLarge?.copyWith(height: 1.45),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(height: 20),
+        _PowerUpRow(colorScheme: colorScheme),
+        SizedBox(height: size.height < 640 ? 20 : 32),
+        GameActionButton(
+          label: 'Continue to sign in',
+          icon: Icons.arrow_forward_rounded,
+          onPressed: onContinue,
+        ),
+        const SizedBox(height: 12),
+        Text(
+          'Press Enter — insert coin not required',
+          textAlign: TextAlign.center,
+          style: theme.textTheme.bodySmall,
+        ),
+      ],
+    );
+  }
+}
+
+class _WideQuestLayout extends StatelessWidget {
+  const _WideQuestLayout({
+    required this.theme,
+    required this.colorScheme,
+    required this.size,
+    required this.onContinue,
+  });
+
+  final ThemeData theme;
+  final ColorScheme colorScheme;
+  final Size size;
+  final VoidCallback onContinue;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Expanded(
+          flex: 5,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Text(
+                'Welcome',
+                style: GoogleFonts.orbitron(
+                  fontSize: 36,
+                  fontWeight: FontWeight.w900,
+                  color: colorScheme.primary,
+                  shadows: [
+                    Shadow(
+                      color: colorScheme.secondary.withValues(alpha: 0.85),
+                      offset: const Offset(4, 4),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 12),
+              Text(
+                'PLAYER 1 — READY?',
+                style: GoogleFonts.orbitron(
+                  fontSize: 13,
+                  letterSpacing: 3,
+                  color: colorScheme.secondary,
+                ),
+              ),
+              SizedBox(height: size.height < 560 ? 16 : 24),
+              Center(
+                child: Container(
+                  padding: const EdgeInsets.all(28),
+                  decoration: BoxDecoration(
+                    borderRadius: BorderRadius.circular(8),
+                    border: Border.all(
+                      color: colorScheme.tertiary,
+                      width: 3,
+                    ),
+                    color: colorScheme.surfaceContainerHighest.withValues(
+                      alpha: 0.4,
+                    ),
+                  ),
+                  child: Icon(
+                    Icons.sports_esports_rounded,
+                    size: 88,
+                    color: colorScheme.primary,
+                  ),
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 28),
+        Expanded(
+          flex: 5,
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              AppCard(
+                headerTitle: 'Quest briefing',
+                headerIcon: Icons.menu_book_rounded,
+                padding: const EdgeInsets.all(22),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  children: [
+                    AppSectionLabel(
+                      'Objective',
+                      icon: Icons.flag_rounded,
+                      color: colorScheme.secondary,
+                    ),
+                    const SizedBox(height: 10),
+                    Text(
+                      'Clear the sign-in stage. We send a one-time code to your email — like a boss key.',
+                      style: theme.textTheme.bodyLarge?.copyWith(height: 1.45),
+                    ),
+                  ],
+                ),
+              ),
+              const SizedBox(height: 18),
+              _PowerUpRow(colorScheme: colorScheme),
+              const SizedBox(height: 22),
+              GameActionButton(
+                label: 'Continue to sign in',
+                icon: Icons.arrow_forward_rounded,
+                onPressed: onContinue,
+              ),
+              const SizedBox(height: 10),
+              Text(
+                'Press Enter to continue',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.bodySmall,
+              ),
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+}
+
+class _PowerUpRow extends StatelessWidget {
+  const _PowerUpRow({required this.colorScheme});
 
   final ColorScheme colorScheme;
 
   @override
   Widget build(BuildContext context) {
-    final style = Theme.of(context).textTheme.labelMedium;
-
-    Widget chip(IconData icon, String title, String sub) {
+    Widget tile(IconData i, String a, String b) {
       return Expanded(
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 8),
+          padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(12),
+            borderRadius: BorderRadius.circular(4),
             border: Border.all(
-              color: colorScheme.primary.withValues(alpha: 0.2),
+              color: colorScheme.secondary.withValues(alpha: 0.35),
+              width: 2,
             ),
-            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.4),
+            color: colorScheme.surfaceContainerHighest.withValues(alpha: 0.55),
+            boxShadow: [
+              BoxShadow(
+                color: colorScheme.primary.withValues(alpha: 0.08),
+                blurRadius: 0,
+                offset: const Offset(3, 3),
+              ),
+            ],
           ),
           child: Column(
             children: [
-              Icon(icon, size: 22, color: colorScheme.primary),
+              Icon(i, size: 26, color: colorScheme.secondary),
               const SizedBox(height: 6),
               Text(
-                title,
+                a,
                 textAlign: TextAlign.center,
-                style: style?.copyWith(
-                  color: colorScheme.onSurface,
-                  fontWeight: FontWeight.w700,
-                  letterSpacing: 0.8,
-                  fontSize: 11,
+                style: GoogleFonts.orbitron(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w800,
+                  color: colorScheme.primary,
                 ),
               ),
               const SizedBox(height: 2),
               Text(
-                sub,
+                b,
                 textAlign: TextAlign.center,
-                style: style?.copyWith(
-                  color: colorScheme.onSurfaceVariant,
-                  fontWeight: FontWeight.w500,
+                style: GoogleFonts.exo2(
                   fontSize: 10,
+                  color: colorScheme.onSurfaceVariant,
                 ),
               ),
             ],
@@ -286,11 +470,11 @@ class _FeatureRow extends StatelessWidget {
 
     return Row(
       children: [
-        chip(Icons.enhanced_encryption_outlined, 'AES', 'In transit'),
+        tile(Icons.lock_rounded, 'SHIELD', 'TLS'),
         const SizedBox(width: 10),
-        chip(Icons.pin_outlined, 'OTP', 'Email'),
+        tile(Icons.mail_rounded, 'CODE', 'OTP'),
         const SizedBox(width: 10),
-        chip(Icons.devices_other_outlined, 'DEVICE', 'Trusted'),
+        tile(Icons.smartphone_rounded, 'DEVICE', 'OK'),
       ],
     );
   }

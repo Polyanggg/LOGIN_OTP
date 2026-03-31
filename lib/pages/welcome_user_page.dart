@@ -1,7 +1,8 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
 
 import '../widgets/auth_background.dart';
-import '../widgets/tech_ui.dart';
+import '../widgets/app_ui.dart';
 import 'welcome_page.dart';
 
 /// Shown after successful OTP verification.
@@ -16,169 +17,159 @@ class WelcomeUserPage extends StatelessWidget {
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      body: AuthBackground(
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(28),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 400),
-                child: Column(
-                  mainAxisAlignment: MainAxisAlignment.center,
-                  children: [
-                    const SizedBox(height: 16),
-                    TechBadge(
-                      label: 'SESSION ACTIVE',
-                      leading: Container(
-                        width: 8,
-                        height: 8,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: colorScheme.tertiary,
-                          boxShadow: [
-                            BoxShadow(
-                              color: colorScheme.tertiary.withValues(
-                                alpha: 0.8,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GameHudBar(
+              title: 'Quest complete',
+              subtitle: 'Achievement unlocked',
+              trailing: Icon(
+                Icons.emoji_events_rounded,
+                color: colorScheme.primary,
+                size: 28,
+              ),
+            ),
+            Expanded(
+              child: AuthBackground(
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.all(20),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 440),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.center,
+                        children: [
+                          AppBadge(
+                            label: 'Signed in',
+                            leading: Container(
+                              width: 8,
+                              height: 8,
+                              decoration: BoxDecoration(
+                                shape: BoxShape.circle,
+                                color: colorScheme.tertiary,
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: colorScheme.tertiary.withValues(
+                                      alpha: 0.85,
+                                    ),
+                                    blurRadius: 8,
+                                  ),
+                                ],
                               ),
-                              blurRadius: 8,
                             ),
-                          ],
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    Stack(
-                      alignment: Alignment.center,
-                      children: [
-                        Container(
-                          width: 120,
-                          height: 120,
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            boxShadow: [
-                              BoxShadow(
-                                color: colorScheme.tertiary.withValues(
-                                  alpha: 0.35,
-                                ),
-                                blurRadius: 36,
-                                spreadRadius: 2,
-                              ),
-                            ],
                           ),
-                        ),
-                        Container(
-                          padding: const EdgeInsets.all(20),
-                          decoration: BoxDecoration(
-                            shape: BoxShape.circle,
-                            border: Border.all(
-                              color: colorScheme.tertiary.withValues(
-                                alpha: 0.5,
+                          const SizedBox(height: 24),
+                          Container(
+                            padding: const EdgeInsets.all(20),
+                            decoration: BoxDecoration(
+                              borderRadius: BorderRadius.circular(8),
+                              border: Border.all(
+                                color: colorScheme.primary,
+                                width: 3,
                               ),
-                              width: 1.2,
+                              color: colorScheme.surfaceContainerHighest
+                                  .withValues(alpha: 0.5),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.35,
+                                  ),
+                                  blurRadius: 0,
+                                  offset: const Offset(0, 8),
+                                ),
+                              ],
                             ),
-                            gradient: LinearGradient(
-                              begin: Alignment.topLeft,
-                              end: Alignment.bottomRight,
-                              colors: [
-                                colorScheme.surfaceContainerHighest,
-                                colorScheme.surface.withValues(alpha: 0.3),
+                            child: Icon(
+                              Icons.military_tech_rounded,
+                              size: 72,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          AppSectionLabel(
+                            'Victory',
+                            icon: Icons.star_rate_rounded,
+                            color: colorScheme.secondary,
+                          ),
+                          const SizedBox(height: 8),
+                          Text(
+                            'ACCESS GRANTED',
+                            textAlign: TextAlign.center,
+                            style: GoogleFonts.orbitron(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w900,
+                              color: colorScheme.primary,
+                            ),
+                          ),
+                          const SizedBox(height: 18),
+                          AppCard(
+                            headerTitle: 'Player ID',
+                            headerIcon: Icons.badge_rounded,
+                            padding: const EdgeInsets.symmetric(
+                              horizontal: 16,
+                              vertical: 14,
+                            ),
+                            child: Row(
+                              children: [
+                                Icon(
+                                  Icons.person_outline_rounded,
+                                  color: colorScheme.secondary,
+                                ),
+                                const SizedBox(width: 12),
+                                Expanded(
+                                  child: Text(
+                                    email,
+                                    style: GoogleFonts.exo2(
+                                      fontWeight: FontWeight.w700,
+                                      fontSize: 14,
+                                    ),
+                                  ),
+                                ),
+                                Icon(
+                                  Icons.verified_user_outlined,
+                                  size: 22,
+                                  color: colorScheme.tertiary,
+                                ),
                               ],
                             ),
                           ),
-                          child: Icon(
-                            Icons.verified_rounded,
-                            size: 56,
-                            color: colorScheme.tertiary,
-                          ),
-                        ),
-                      ],
-                    ),
-                    const SizedBox(height: 24),
-                    TechSectionLabel(
-                      'Authenticated',
-                      icon: Icons.check_circle_outline_rounded,
-                      color: colorScheme.tertiary,
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      'Access granted',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 20),
-                    TechGlassPanel(
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 16,
-                        vertical: 14,
-                      ),
-                      child: Row(
-                        children: [
-                          Icon(
-                            Icons.person_outline_rounded,
-                            color: colorScheme.primary,
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              email,
-                              style: theme.textTheme.titleSmall?.copyWith(
-                                fontWeight: FontWeight.w600,
-                                letterSpacing: 0.2,
-                              ),
+                          const SizedBox(height: 16),
+                          Text(
+                            'OTP verified. Token bound to this session. Log out returns you to the title screen.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              height: 1.45,
                             ),
                           ),
-                          Icon(
-                            Icons.verified_user_outlined,
-                            size: 20,
-                            color: colorScheme.tertiary,
+                          const SizedBox(height: 28),
+                          GameActionButton(
+                            label: 'Terminate session',
+                            icon: Icons.logout_rounded,
+                            onPressed: () {
+                              Navigator.of(context).pushAndRemoveUntil(
+                                PageRouteBuilder<void>(
+                                  pageBuilder: (c, a, s) =>
+                                      const WelcomePage(),
+                                  transitionsBuilder: (c, anim, s, child) {
+                                    return FadeTransition(
+                                      opacity: anim,
+                                      child: child,
+                                    );
+                                  },
+                                ),
+                                (route) => false,
+                              );
+                            },
                           ),
                         ],
                       ),
                     ),
-                    const SizedBox(height: 16),
-                    Text(
-                      'OTP verified. Token bound to this browser session. Sign out clears local context.',
-                      textAlign: TextAlign.center,
-                      style: theme.textTheme.bodyMedium?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.45,
-                      ),
-                    ),
-                    const SizedBox(height: 28),
-                    FilledButton.tonalIcon(
-                      onPressed: () {
-                        Navigator.of(context).pushAndRemoveUntil(
-                          PageRouteBuilder<void>(
-                            pageBuilder: (c, a, s) => const WelcomePage(),
-                            transitionsBuilder: (c, anim, s, child) {
-                              return FadeTransition(
-                                opacity: anim,
-                                child: child,
-                              );
-                            },
-                          ),
-                          (route) => false,
-                        );
-                      },
-                      icon: const Icon(Icons.logout_rounded),
-                      label: const Text('Terminate session'),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(
-                          horizontal: 24,
-                          vertical: 16,
-                        ),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(14),
-                        ),
-                      ),
-                    ),
-                  ],
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );

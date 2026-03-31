@@ -2,10 +2,11 @@ import 'dart:convert';
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:http/http.dart' as http;
 
 import '../widgets/auth_background.dart';
-import '../widgets/tech_ui.dart';
+import '../widgets/app_ui.dart';
 import 'welcome_user_page.dart';
 
 class LoginPage extends StatefulWidget {
@@ -154,252 +155,375 @@ class _LoginPageState extends State<LoginPage> {
     }
   }
 
+  InputDecoration _vaultDecoration(
+    BuildContext context, {
+    required String labelText,
+    String? hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+  }) {
+    final cs = Theme.of(context).colorScheme;
+    return InputDecoration(
+      labelText: labelText,
+      hintText: hintText,
+      prefixIcon: prefixIcon,
+      suffixIcon: suffixIcon,
+      border: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: BorderSide.none,
+      ),
+      enabledBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: BorderSide.none,
+      ),
+      focusedBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: BorderSide.none,
+      ),
+      errorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: BorderSide(color: cs.error, width: 2),
+      ),
+      focusedErrorBorder: OutlineInputBorder(
+        borderRadius: BorderRadius.circular(4),
+        borderSide: BorderSide(color: cs.error, width: 2),
+      ),
+      filled: true,
+      fillColor: cs.surfaceContainerHighest.withValues(alpha: 0.96),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
     final colorScheme = theme.colorScheme;
 
     return Scaffold(
-      extendBodyBehindAppBar: true,
-      appBar: AppBar(
-        backgroundColor: Colors.transparent,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.arrow_back_rounded),
-          onPressed: () => Navigator.of(context).maybePop(),
-          tooltip: 'Back',
-        ),
-      ),
-      body: AuthBackground(
-        bottomHeavy: true,
-        child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.fromLTRB(24, 8, 24, 32),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 440),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    const SizedBox(height: 4),
-                    TechSectionLabel(
-                      'Session login',
-                      icon: Icons.terminal_rounded,
-                      color: colorScheme.primary,
-                    ),
-                    const SizedBox(height: 12),
-                    Text(
-                      'Authenticate',
-                      style: theme.textTheme.headlineSmall?.copyWith(
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: -0.5,
-                      ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      _isOtpSent
-                          ? 'Enter the one-time token from your inbox.'
-                          : 'Provide credentials. We will issue an OTP to your email.',
-                      style: theme.textTheme.bodyLarge?.copyWith(
-                        color: colorScheme.onSurfaceVariant,
-                        height: 1.4,
-                      ),
-                    ),
-                    const SizedBox(height: 22),
-                    _StepHeader(isOtp: _isOtpSent, colorScheme: colorScheme),
-                    const SizedBox(height: 18),
-                    TechGlassPanel(
-                      child: Form(
-                        key: _formKey,
-                        child: AnimatedSwitcher(
-                          duration: const Duration(milliseconds: 280),
-                          switchInCurve: Curves.easeOutCubic,
-                          switchOutCurve: Curves.easeInCubic,
-                          transitionBuilder: (child, animation) {
-                            return FadeTransition(
-                              opacity: animation,
-                              child: SlideTransition(
-                                position: Tween<Offset>(
-                                  begin: const Offset(0, 0.04),
-                                  end: Offset.zero,
-                                ).animate(animation),
-                                child: child,
-                              ),
-                            );
-                          },
-                          child: _isOtpSent
-                              ? _OtpFields(
-                                  key: const ValueKey('otp'),
-                                  controller: _otpController,
-                                  focusNode: _otpFocus,
-                                  loading: _loading,
-                                  onVerify: _verifyOtp,
-                                )
-                              : _CredentialFields(
-                                  key: const ValueKey('cred'),
-                                  emailFocus: _emailFocus,
-                                  passwordFocus: _passwordFocus,
-                                  emailController: _emailController,
-                                  passwordController: _passwordController,
-                                  obscurePassword: _obscurePassword,
-                                  onTogglePassword: () => setState(
-                                    () => _obscurePassword = !_obscurePassword,
+      body: SafeArea(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            GameHudBar(
+              leading: IconButton(
+                icon: const Icon(Icons.arrow_back_ios_new_rounded, size: 18),
+                color: colorScheme.onSurface,
+                onPressed: () => Navigator.of(context).maybePop(),
+                tooltip: 'Back',
+              ),
+              title: 'Stage: Sign In',
+              subtitle: _isOtpSent
+                  ? 'Phase 2 — OTP code'
+                  : 'Phase 1 — Credentials',
+            ),
+            Expanded(
+              child: AuthBackground(
+                bottomHeavy: true,
+                child: Center(
+                  child: SingleChildScrollView(
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 32),
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 480),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.stretch,
+                        children: [
+                          DecoratedBox(
+                            decoration: BoxDecoration(
+                              border: Border(
+                                bottom: BorderSide(
+                                  color: colorScheme.primary.withValues(
+                                    alpha: 0.45,
                                   ),
-                                  onSubmitFromPassword: _login,
+                                  width: 2,
                                 ),
-                        ),
-                      ),
-                    ),
-                    if (_message.isNotEmpty) ...[
-                      const SizedBox(height: 16),
-                      _MessageBanner(text: _message, isError: _messageIsError),
-                    ],
-                    const SizedBox(height: 22),
-                    FilledButton(
-                      onPressed: _loading
-                          ? null
-                          : (_isOtpSent ? _verifyOtp : _login),
-                      style: FilledButton.styleFrom(
-                        padding: const EdgeInsets.symmetric(vertical: 16),
-                        shape: RoundedRectangleBorder(
-                          borderRadius: BorderRadius.circular(16),
-                        ),
-                      ),
-                      child: _loading
-                          ? SizedBox(
-                              height: 22,
-                              width: 22,
-                              child: CircularProgressIndicator(
-                                strokeWidth: 2.5,
-                                color: colorScheme.onPrimary,
                               ),
-                            )
-                          : Row(
-                              mainAxisAlignment: MainAxisAlignment.center,
-                              mainAxisSize: MainAxisSize.min,
-                              children: [
-                                Icon(
-                                  _isOtpSent
-                                      ? Icons.verified_outlined
-                                      : Icons.mark_email_read_outlined,
-                                  size: 22,
-                                ),
-                                const SizedBox(width: 10),
-                                Text(
-                                  _isOtpSent
-                                      ? 'Verify and continue'
-                                      : 'Send code to email',
-                                ),
-                              ],
                             ),
-                    ),
-                    if (_isOtpSent) ...[
-                      const SizedBox(height: 12),
-                      TextButton.icon(
-                        onPressed: _loading
-                            ? null
-                            : () {
-                                setState(() {
-                                  _isOtpSent = false;
-                                  _otpController.clear();
-                                  _message = '';
-                                });
-                                _focusEmailNextFrame();
-                              },
-                        icon: const Icon(Icons.edit_outlined, size: 18),
-                        label: const Text('Change email or password'),
+                            child: Padding(
+                              padding: const EdgeInsets.only(bottom: 14),
+                              child: Row(
+                                crossAxisAlignment: CrossAxisAlignment.end,
+                                children: [
+                                  Icon(
+                                    Icons.security_rounded,
+                                    color: colorScheme.primary,
+                                    size: 32,
+                                  ),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment:
+                                          CrossAxisAlignment.start,
+                                      children: [
+                                        AppSectionLabel(
+                                          'Vault',
+                                          icon: Icons.key_rounded,
+                                          color: colorScheme.primary,
+                                        ),
+                                        const SizedBox(height: 6),
+                                        Text(
+                                          'AUTHENTICATE',
+                                          style: GoogleFonts.orbitron(
+                                            fontSize: 24,
+                                            fontWeight: FontWeight.w900,
+                                            color: colorScheme.primary,
+                                            height: 1.1,
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                ],
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 14),
+                          Text(
+                            _isOtpSent
+                                ? 'Enter the one-time token from your inbox.'
+                                : 'Provide credentials. We will issue an OTP to your email.',
+                            style: theme.textTheme.bodyLarge?.copyWith(
+                              height: 1.45,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            _isOtpSent
+                                ? 'Tip: check spam folder if nothing arrives in ~1 min.'
+                                : 'Tip: use the account your server recognizes.',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: colorScheme.onSurfaceVariant.withValues(
+                                alpha: 0.85,
+                              ),
+                              fontStyle: FontStyle.italic,
+                            ),
+                          ),
+                          const SizedBox(height: 20),
+                          _ArcadeStageBar(
+                            phaseOtp: _isOtpSent,
+                            colorScheme: colorScheme,
+                          ),
+                          const SizedBox(height: 18),
+                          AppCard(
+                            headerTitle: _isOtpSent
+                                ? 'Security code'
+                                : 'Player credentials',
+                            headerIcon: _isOtpSent
+                                ? Icons.pin_rounded
+                                : Icons.badge_rounded,
+                            padding: const EdgeInsets.fromLTRB(18, 18, 18, 22),
+                            child: Form(
+                              key: _formKey,
+                              child: AnimatedSwitcher(
+                                duration: const Duration(milliseconds: 320),
+                                switchInCurve: Curves.easeOutCubic,
+                                switchOutCurve: Curves.easeInCubic,
+                                transitionBuilder: (child, animation) {
+                                  return FadeTransition(
+                                    opacity: animation,
+                                    child: SlideTransition(
+                                      position: Tween<Offset>(
+                                        begin: const Offset(0, 0.05),
+                                        end: Offset.zero,
+                                      ).animate(animation),
+                                      child: child,
+                                    ),
+                                  );
+                                },
+                                child: _isOtpSent
+                                    ? _OtpFields(
+                                        key: const ValueKey('otp'),
+                                        controller: _otpController,
+                                        focusNode: _otpFocus,
+                                        loading: _loading,
+                                        onVerify: _verifyOtp,
+                                        vaultDecoration: _vaultDecoration,
+                                      )
+                                    : _CredentialFields(
+                                        key: const ValueKey('cred'),
+                                        emailFocus: _emailFocus,
+                                        passwordFocus: _passwordFocus,
+                                        emailController: _emailController,
+                                        passwordController: _passwordController,
+                                        obscurePassword: _obscurePassword,
+                                        onTogglePassword: () => setState(
+                                          () => _obscurePassword =
+                                              !_obscurePassword,
+                                        ),
+                                        onSubmitFromPassword: _login,
+                                        vaultDecoration: _vaultDecoration,
+                                      ),
+                              ),
+                            ),
+                          ),
+                          AnimatedSwitcher(
+                            duration: const Duration(milliseconds: 280),
+                            switchInCurve: Curves.easeOut,
+                            switchOutCurve: Curves.easeIn,
+                            child: _message.isEmpty
+                                ? const SizedBox(height: 0)
+                                : Padding(
+                                    key: ValueKey(_message),
+                                    padding: const EdgeInsets.only(top: 16),
+                                    child: _MessageBanner(
+                                      text: _message,
+                                      isError: _messageIsError,
+                                    ),
+                                  ),
+                          ),
+                          const SizedBox(height: 22),
+                          GameActionButton(
+                            label: _isOtpSent
+                                ? 'Verify and continue'
+                                : 'Send code to email',
+                            icon: _isOtpSent
+                                ? Icons.verified_outlined
+                                : Icons.mark_email_read_outlined,
+                            loading: _loading,
+                            onPressed: () {
+                              if (_isOtpSent) {
+                                _verifyOtp();
+                              } else {
+                                _login();
+                              }
+                            },
+                          ),
+                          if (_isOtpSent) ...[
+                            const SizedBox(height: 12),
+                            GameSecondaryButton(
+                              icon: Icons.edit_outlined,
+                              label: 'Change email or password',
+                              onPressed: _loading
+                                  ? null
+                                  : () {
+                                      setState(() {
+                                        _isOtpSent = false;
+                                        _otpController.clear();
+                                        _message = '';
+                                      });
+                                      _focusEmailNextFrame();
+                                    },
+                            ),
+                          ],
+                        ],
                       ),
-                    ],
-                  ],
+                    ),
+                  ),
                 ),
               ),
             ),
-          ),
+          ],
         ),
       ),
     );
   }
 }
 
-class _StepHeader extends StatelessWidget {
-  const _StepHeader({required this.isOtp, required this.colorScheme});
+class _ArcadeStageBar extends StatelessWidget {
+  const _ArcadeStageBar({
+    required this.phaseOtp,
+    required this.colorScheme,
+  });
 
-  final bool isOtp;
+  final bool phaseOtp;
   final ColorScheme colorScheme;
 
   @override
   Widget build(BuildContext context) {
-    final theme = Theme.of(context);
+    return Row(
+      children: [
+        Expanded(
+          child: _StageSegment(
+            label: '01  Credentials',
+            active: !phaseOtp,
+            complete: phaseOtp,
+            colorScheme: colorScheme,
+          ),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 8),
+          child: Icon(
+            Icons.chevron_right_rounded,
+            color: colorScheme.primary.withValues(alpha: 0.7),
+            size: 28,
+          ),
+        ),
+        Expanded(
+          child: _StageSegment(
+            label: '02  OTP',
+            active: phaseOtp,
+            complete: false,
+            colorScheme: colorScheme,
+          ),
+        ),
+      ],
+    );
+  }
+}
 
-    Widget step(int n, String label, bool active, bool done) {
-      return Expanded(
-        child: Row(
+class _StageSegment extends StatelessWidget {
+  const _StageSegment({
+    required this.label,
+    required this.active,
+    required this.complete,
+    required this.colorScheme,
+  });
+
+  final String label;
+  final bool active;
+  final bool complete;
+  final ColorScheme colorScheme;
+
+  @override
+  Widget build(BuildContext context) {
+    final fill = complete
+        ? colorScheme.secondary
+        : active
+            ? colorScheme.primary
+            : colorScheme.surfaceContainerHighest;
+    final target = complete || active ? 1.0 : 0.18;
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Row(
           children: [
-            Container(
-              width: 28,
-              height: 28,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: active
-                    ? colorScheme.primary
-                    : done
-                    ? colorScheme.primaryContainer
-                    : colorScheme.surfaceContainerHighest,
-                border: Border.all(
-                  color: active || done
-                      ? colorScheme.primary.withValues(alpha: 0.35)
-                      : colorScheme.outlineVariant,
-                ),
-              ),
-              child: done && !active
-                  ? Icon(
-                      Icons.check_rounded,
-                      size: 16,
-                      color: colorScheme.primary,
-                    )
-                  : Text(
-                      '$n',
-                      style: theme.textTheme.labelLarge?.copyWith(
-                        color: active
-                            ? colorScheme.onPrimary
-                            : colorScheme.onSurfaceVariant,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-            ),
-            const SizedBox(width: 10),
             Expanded(
               child: Text(
                 label,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: theme.textTheme.titleSmall?.copyWith(
-                  fontWeight: active ? FontWeight.w700 : FontWeight.w500,
-                  color: active
+                style: GoogleFonts.orbitron(
+                  fontSize: 9,
+                  fontWeight: FontWeight.w700,
+                  color: active || complete
                       ? colorScheme.onSurface
                       : colorScheme.onSurfaceVariant,
                 ),
               ),
             ),
+            if (complete)
+              Icon(
+                Icons.check_circle_rounded,
+                size: 16,
+                color: colorScheme.secondary,
+              ),
           ],
         ),
-      );
-    }
-
-    return Row(
-      children: [
-        step(1, 'Credentials', !isOtp, isOtp),
-        Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 4),
-          child: Icon(
-            Icons.arrow_forward_ios_rounded,
-            color: colorScheme.primary.withValues(alpha: 0.45),
-            size: 14,
-          ),
+        const SizedBox(height: 8),
+        TweenAnimationBuilder<double>(
+          key: ValueKey('$active$complete$target'),
+          tween: Tween<double>(begin: 0, end: target),
+          duration: const Duration(milliseconds: 520),
+          curve: Curves.easeOutCubic,
+          builder: (context, value, _) {
+            return ClipRRect(
+              borderRadius: BorderRadius.circular(3),
+              child: LinearProgressIndicator(
+                value: value.clamp(0.0, 1.0),
+                minHeight: 12,
+                backgroundColor: colorScheme.surfaceContainerHighest,
+                color: fill,
+              ),
+            );
+          },
         ),
-        step(2, 'OTP verify', isOtp, false),
       ],
     );
   }
@@ -415,6 +539,7 @@ class _CredentialFields extends StatelessWidget {
     required this.obscurePassword,
     required this.onTogglePassword,
     required this.onSubmitFromPassword,
+    required this.vaultDecoration,
   });
 
   final FocusNode emailFocus;
@@ -424,57 +549,79 @@ class _CredentialFields extends StatelessWidget {
   final bool obscurePassword;
   final VoidCallback onTogglePassword;
   final VoidCallback onSubmitFromPassword;
+  final InputDecoration Function(
+    BuildContext, {
+    required String labelText,
+    String? hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+  }) vaultDecoration;
 
   @override
   Widget build(BuildContext context) {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
-          controller: emailController,
+        GameFieldFrame(
           focusNode: emailFocus,
-          keyboardType: TextInputType.emailAddress,
-          textInputAction: TextInputAction.next,
-          autofillHints: const [AutofillHints.email],
-          decoration: const InputDecoration(
-            labelText: 'Email',
-            hintText: 'you@example.com',
-            prefixIcon: Icon(Icons.alternate_email_rounded),
-          ),
-          onFieldSubmitted: (_) {
-            FocusScope.of(context).requestFocus(passwordFocus);
-          },
-          validator: (v) {
-            if (v == null || v.trim().isEmpty) return 'Enter your email';
-            if (!v.contains('@')) return 'Enter a valid email';
-            return null;
-          },
-        ),
-        const SizedBox(height: 18),
-        TextFormField(
-          controller: passwordController,
-          focusNode: passwordFocus,
-          obscureText: obscurePassword,
-          textInputAction: TextInputAction.done,
-          autofillHints: const [AutofillHints.password],
-          decoration: InputDecoration(
-            labelText: 'Password',
-            prefixIcon: const Icon(Icons.lock_outline_rounded),
-            suffixIcon: IconButton(
-              tooltip: obscurePassword ? 'Show password' : 'Hide password',
-              onPressed: onTogglePassword,
-              icon: Icon(
-                obscurePassword
-                    ? Icons.visibility_outlined
-                    : Icons.visibility_off_outlined,
+          child: TextFormField(
+            controller: emailController,
+            focusNode: emailFocus,
+            keyboardType: TextInputType.emailAddress,
+            textInputAction: TextInputAction.next,
+            autofillHints: const [AutofillHints.email],
+            decoration: vaultDecoration(
+              context,
+              labelText: 'Email',
+              hintText: 'you@example.com',
+              prefixIcon: Icon(
+                Icons.alternate_email_rounded,
+                color: Theme.of(context).colorScheme.secondary,
               ),
             ),
+            onFieldSubmitted: (_) {
+              FocusScope.of(context).requestFocus(passwordFocus);
+            },
+            validator: (v) {
+              if (v == null || v.trim().isEmpty) return 'Enter your email';
+              if (!v.contains('@')) return 'Enter a valid email';
+              return null;
+            },
           ),
-          onFieldSubmitted: (_) => onSubmitFromPassword(),
-          validator: (v) {
-            if (v == null || v.isEmpty) return 'Enter your password';
-            return null;
-          },
+        ),
+        const SizedBox(height: 16),
+        GameFieldFrame(
+          focusNode: passwordFocus,
+          child: TextFormField(
+            controller: passwordController,
+            focusNode: passwordFocus,
+            obscureText: obscurePassword,
+            textInputAction: TextInputAction.done,
+            autofillHints: const [AutofillHints.password],
+            decoration: vaultDecoration(
+              context,
+              labelText: 'Password',
+              prefixIcon: Icon(
+                Icons.lock_outline_rounded,
+                color: Theme.of(context).colorScheme.secondary,
+              ),
+              suffixIcon: IconButton(
+                tooltip: obscurePassword ? 'Show password' : 'Hide password',
+                onPressed: onTogglePassword,
+                icon: Icon(
+                  obscurePassword
+                      ? Icons.visibility_outlined
+                      : Icons.visibility_off_outlined,
+                  color: Theme.of(context).colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+            onFieldSubmitted: (_) => onSubmitFromPassword(),
+            validator: (v) {
+              if (v == null || v.isEmpty) return 'Enter your password';
+              return null;
+            },
+          ),
         ),
       ],
     );
@@ -488,12 +635,20 @@ class _OtpFields extends StatelessWidget {
     required this.focusNode,
     required this.loading,
     required this.onVerify,
+    required this.vaultDecoration,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
   final bool loading;
   final VoidCallback onVerify;
+  final InputDecoration Function(
+    BuildContext, {
+    required String labelText,
+    String? hintText,
+    Widget? prefixIcon,
+    Widget? suffixIcon,
+  }) vaultDecoration;
 
   @override
   Widget build(BuildContext context) {
@@ -502,33 +657,99 @@ class _OtpFields extends StatelessWidget {
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        TextFormField(
-          controller: controller,
-          focusNode: focusNode,
-          keyboardType: TextInputType.number,
-          textInputAction: TextInputAction.done,
-          maxLength: 8,
-          enabled: !loading,
-          inputFormatters: [FilteringTextInputFormatter.digitsOnly],
-          style: Theme.of(context).textTheme.headlineSmall?.copyWith(
-            letterSpacing: 4,
-            fontWeight: FontWeight.w600,
-          ),
-          textAlign: TextAlign.center,
-          decoration: InputDecoration(
-            labelText: 'One-time code',
-            hintText: '000000',
-            counterText: '',
-            prefixIcon: Icon(Icons.pin_rounded, color: colorScheme.primary),
-          ),
-          onFieldSubmitted: (_) => onVerify(),
+        Row(
+          children: [
+            Icon(Icons.stars_rounded, color: colorScheme.primary, size: 18),
+            const SizedBox(width: 8),
+            Text(
+              'MAIL DROP',
+              style: GoogleFonts.orbitron(
+                fontSize: 10,
+                fontWeight: FontWeight.w800,
+                letterSpacing: 2,
+                color: colorScheme.secondary,
+              ),
+            ),
+            const Spacer(),
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+              decoration: BoxDecoration(
+                border: Border.all(color: colorScheme.outline, width: 1.5),
+                borderRadius: BorderRadius.circular(3),
+              ),
+              child: Text(
+                'MAX 8 DIGITS',
+                style: GoogleFonts.orbitron(
+                  fontSize: 7,
+                  fontWeight: FontWeight.w700,
+                  color: colorScheme.onSurfaceVariant,
+                ),
+              ),
+            ),
+          ],
         ),
-        const SizedBox(height: 8),
-        Text(
-          'Tip: paste the code from your inbox if your mail app copied it.',
-          style: Theme.of(
-            context,
-          ).textTheme.bodySmall?.copyWith(color: colorScheme.onSurfaceVariant),
+        const SizedBox(height: 14),
+        GameFieldFrame(
+          focusNode: focusNode,
+          child: TextFormField(
+            controller: controller,
+            focusNode: focusNode,
+            keyboardType: TextInputType.number,
+            textInputAction: TextInputAction.done,
+            maxLength: 8,
+            enabled: !loading,
+            inputFormatters: [FilteringTextInputFormatter.digitsOnly],
+            style: GoogleFonts.orbitron(
+              fontSize: 26,
+              letterSpacing: 8,
+              fontWeight: FontWeight.w800,
+              color: colorScheme.primary,
+            ),
+            textAlign: TextAlign.center,
+            decoration: vaultDecoration(
+              context,
+              labelText: 'One-time code',
+              hintText: '000000',
+              prefixIcon: Icon(
+                Icons.pin_rounded,
+                color: colorScheme.secondary,
+              ),
+            ).copyWith(counterText: ''),
+            onFieldSubmitted: (_) => onVerify(),
+          ),
+        ),
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(
+            color: colorScheme.secondary.withValues(alpha: 0.08),
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(
+              color: colorScheme.secondary.withValues(alpha: 0.25),
+              width: 1,
+            ),
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Icon(
+                Icons.lightbulb_outline_rounded,
+                size: 18,
+                color: colorScheme.secondary,
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                child: Text(
+                  'Paste the code from your inbox if your mail app copied it.',
+                  style: GoogleFonts.exo2(
+                    fontSize: 12,
+                    height: 1.35,
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                ),
+              ),
+            ],
+          ),
         ),
       ],
     );
@@ -545,39 +766,58 @@ class _MessageBanner extends StatelessWidget {
   Widget build(BuildContext context) {
     final colorScheme = Theme.of(context).colorScheme;
 
+    final border = isError ? colorScheme.error : colorScheme.secondary;
     final bg = isError
-        ? colorScheme.errorContainer.withValues(alpha: 0.55)
-        : colorScheme.primaryContainer.withValues(alpha: 0.45);
+        ? colorScheme.errorContainer.withValues(alpha: 0.6)
+        : colorScheme.primaryContainer.withValues(alpha: 0.42);
     final fg = isError
         ? colorScheme.onErrorContainer
         : colorScheme.onPrimaryContainer;
     final icon = isError
-        ? Icons.error_outline_rounded
-        : Icons.info_outline_rounded;
+        ? Icons.warning_amber_rounded
+        : Icons.check_circle_outline_rounded;
 
-    return Material(
-      color: bg,
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(14),
-        side: BorderSide(
-          color: (isError ? colorScheme.error : colorScheme.primary).withValues(
-            alpha: 0.22,
+    return TweenAnimationBuilder<double>(
+      tween: Tween(begin: 0, end: 1),
+      duration: const Duration(milliseconds: 260),
+      curve: Curves.easeOutCubic,
+      builder: (context, t, child) {
+        return Opacity(
+          opacity: t,
+          child: Transform.translate(
+            offset: Offset(0, 8 * (1 - t)),
+            child: child,
           ),
+        );
+      },
+      child: Container(
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(4),
+          border: Border.all(color: border, width: 2),
+          boxShadow: [
+            BoxShadow(
+              color: border.withValues(alpha: 0.15),
+              blurRadius: 12,
+              offset: const Offset(0, 4),
+            ),
+          ],
         ),
-      ),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            Icon(icon, size: 20, color: fg),
-            const SizedBox(width: 10),
+            Icon(icon, size: 22, color: fg),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 text,
-                style: Theme.of(
-                  context,
-                ).textTheme.bodyMedium?.copyWith(color: fg, height: 1.35),
+                style: GoogleFonts.exo2(
+                  color: fg,
+                  height: 1.4,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w600,
+                ),
               ),
             ),
           ],

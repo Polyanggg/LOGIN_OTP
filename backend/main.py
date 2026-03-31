@@ -10,7 +10,7 @@ from pydantic import BaseModel
 
 # --- Database Setup (MySQL) ---
 # Format: mysql+mysqlconnector://[user]:[password]@[host]/[database_name]
-DATABASE_URL = "mysql+mysqlconnector://root:1234@localhost/group6"
+DATABASE_URL = "mysql+mysqlconnector://root:1234@localhost/group9"
 
 engine = create_engine(DATABASE_URL)
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -37,7 +37,7 @@ app.add_middleware(
 )
 
 # Resend API Key [cite: 98, 128]
-resend.api_key = "re_CpcLNeB5_6Hjbo6rNAEpAbNcQmDqAVdYj"
+resend.api_key = "re_ELmeM8UX_JfgoTCnErgSmssyb5esjavbW"
 
 # In-memory storage for OTPs [cite: 100]
 otp_storage = {}

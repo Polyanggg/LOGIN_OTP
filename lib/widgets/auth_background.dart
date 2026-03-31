@@ -1,8 +1,9 @@
+import 'dart:math' as math;
 import 'dart:ui';
 
 import 'package:flutter/material.dart';
 
-/// Tech-style backdrop: gradient mesh, subtle grid, soft glow orbs.
+/// Arcade-style backdrop: deep space gradient, stars, subtle scanlines.
 class AuthBackground extends StatelessWidget {
   const AuthBackground({
     super.key,
@@ -24,69 +25,62 @@ class AuthBackground extends StatelessWidget {
         DecoratedBox(
           decoration: BoxDecoration(
             gradient: LinearGradient(
-              begin: Alignment.topLeft,
+              begin: Alignment.topCenter,
               end: bottomHeavy ? Alignment.bottomCenter : Alignment.bottomRight,
               colors: [
+                Color.lerp(colorScheme.surface, const Color(0xFF2D1B4E), 0.35)!,
                 colorScheme.surface,
                 Color.lerp(
                   colorScheme.surface,
-                  colorScheme.primary.withValues(alpha: 0.35),
-                  0.25,
+                  colorScheme.tertiary.withValues(alpha: 0.15),
+                  0.5,
                 )!,
-                colorScheme.surfaceContainerLow.withValues(alpha: 0.85),
               ],
-              stops: const [0.0, 0.42, 1.0],
+              stops: const [0.0, 0.45, 1.0],
             ),
           ),
         ),
         Positioned.fill(
           child: IgnorePointer(
             child: CustomPaint(
-              painter: _TechGridPainter(
-                lineColor: colorScheme.primary.withValues(alpha: 0.07),
-                step: 28,
+              painter: _StarfieldPainter(
+                seed: 7,
+                starColor: colorScheme.onInverseSurface.withValues(alpha: 0.55),
               ),
             ),
-          ),
-        ),
-        Positioned(
-          top: -100,
-          right: -40,
-          child: _GlowBlob(
-            diameter: 260,
-            color: colorScheme.primary.withValues(alpha: 0.18),
-          ),
-        ),
-        Positioned(
-          bottom: -60,
-          left: -70,
-          child: _GlowBlob(
-            diameter: 220,
-            color: colorScheme.tertiary.withValues(alpha: 0.14),
-          ),
-        ),
-        Positioned(
-          top: size.height * 0.32,
-          left: -20,
-          child: _GlowBlob(
-            diameter: 140,
-            color: colorScheme.secondary.withValues(alpha: 0.1),
           ),
         ),
         Positioned.fill(
           child: IgnorePointer(
-            child: DecoratedBox(
-              decoration: BoxDecoration(
-                gradient: RadialGradient(
-                  center: const Alignment(0, -0.35),
-                  radius: 0.95,
-                  colors: [
-                    colorScheme.primary.withValues(alpha: 0.06),
-                    Colors.transparent,
-                  ],
-                ),
+            child: CustomPaint(
+              painter: _ScanlinePainter(
+                lineColor: Colors.black.withValues(alpha: 0.12),
               ),
             ),
+          ),
+        ),
+        Positioned(
+          top: -80,
+          right: -20,
+          child: _GlowBlob(
+            diameter: 220,
+            color: colorScheme.primary.withValues(alpha: 0.12),
+          ),
+        ),
+        Positioned(
+          bottom: -100,
+          left: -40,
+          child: _GlowBlob(
+            diameter: 280,
+            color: colorScheme.secondary.withValues(alpha: 0.1),
+          ),
+        ),
+        Positioned(
+          top: size.height * 0.25,
+          left: -50,
+          child: _GlowBlob(
+            diameter: 140,
+            color: colorScheme.tertiary.withValues(alpha: 0.08),
           ),
         ),
         child,
@@ -95,30 +89,48 @@ class AuthBackground extends StatelessWidget {
   }
 }
 
-class _TechGridPainter extends CustomPainter {
-  _TechGridPainter({required this.lineColor, required this.step});
+class _StarfieldPainter extends CustomPainter {
+  _StarfieldPainter({required this.seed, required this.starColor});
 
-  final Color lineColor;
-  final double step;
+  final int seed;
+  final Color starColor;
 
   @override
   void paint(Canvas canvas, Size size) {
-    final paint = Paint()
-      ..color = lineColor
-      ..strokeWidth = 0.5;
-
-    for (double x = 0; x < size.width; x += step) {
-      canvas.drawLine(Offset(x, 0), Offset(x, size.height), paint);
-    }
-    for (double y = 0; y < size.height; y += step) {
-      canvas.drawLine(Offset(0, y), Offset(size.width, y), paint);
+    final rnd = math.Random(seed);
+    final paint = Paint()..color = starColor;
+    for (var i = 0; i < 120; i++) {
+      final x = rnd.nextDouble() * size.width;
+      final y = rnd.nextDouble() * size.height;
+      final r = rnd.nextDouble() * 1.4 + 0.4;
+      paint.color = starColor.withValues(
+        alpha: rnd.nextDouble() * 0.5 + 0.2,
+      );
+      canvas.drawCircle(Offset(x, y), r, paint);
     }
   }
 
   @override
-  bool shouldRepaint(covariant _TechGridPainter oldDelegate) {
-    return oldDelegate.lineColor != lineColor || oldDelegate.step != step;
+  bool shouldRepaint(covariant _StarfieldPainter oldDelegate) {
+    return oldDelegate.starColor != starColor;
   }
+}
+
+class _ScanlinePainter extends CustomPainter {
+  _ScanlinePainter({required this.lineColor});
+
+  final Color lineColor;
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final paint = Paint()..color = lineColor;
+    for (double y = 0; y < size.height; y += 3) {
+      canvas.drawRect(Rect.fromLTWH(0, y, size.width, 1), paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _ScanlinePainter oldDelegate) => false;
 }
 
 class _GlowBlob extends StatelessWidget {
